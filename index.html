@@ -1,0 +1,18 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Canada Dry × Heated Rivalry</title>
+<style>html,body{margin:0;height:100%;background:#0b3d26;color:#fff;font-family:Barlow,Arial,sans-serif}body{display:grid;place-items:center;background:radial-gradient(110% 90% at 72% 45%,#16834f 0%,#0a4a2b 45%,#031a0e 100%)}
+form{text-align:center;padding:32px}h1{font:900 clamp(34px,6vw,72px)/.95 Impact,'Arial Narrow',sans-serif;text-transform:uppercase;margin:0 0 6px;transform:skewX(-7deg)}h1 em{font-style:normal;color:#e2b84b}p{opacity:.8;margin:0 0 26px;letter-spacing:.14em;text-transform:uppercase;font-size:13px}
+input{font:600 20px Arial,sans-serif;padding:14px 18px;border:0;border-radius:4px;width:min(320px,80vw);text-align:center;letter-spacing:.1em}button{display:block;margin:14px auto 0;font:800 16px Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;background:#e2b84b;color:#0b0e15;border:0;padding:14px 28px;cursor:pointer}#m{min-height:22px;margin-top:14px;font-size:14px;color:#ffe9b0}#bar{height:3px;background:rgba(255,255,255,.15);width:min(320px,80vw);margin:10px auto 0}#bar i{display:block;height:100%;width:0;background:#e2b84b;transition:width .2s}</style></head><body>
+<form id="f"><h1>Canada Dry × <em>Heated Rivalry</em></h1><p>Private preview · enter password</p><input id="pw" type="password" autocomplete="current-password" autofocus aria-label="Password"><button type="submit">Open</button><div id="m" role="status"></div><div id="bar"><i id="bi"></i></div></form>
+<script>
+const PARTS=['part-01.bin', 'part-02.bin', 'part-03.bin', 'part-04.bin', 'part-05.bin', 'part-06.bin', 'part-07.bin', 'part-08.bin', 'part-09.bin', 'part-10.bin', 'part-11.bin', 'part-12.bin'],SALT="9/NgNvzUsTGadVTdslHjKQ==",IV="Yeu+L0+1yFO2IUPj";
+const u8=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+document.getElementById('f').onsubmit=async e=>{e.preventDefault();const m=document.getElementById('m'),bi=document.getElementById('bi');try{
+const pw=document.getElementById('pw').value;const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:u8(SALT),iterations:200000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+const bufs=[];let got=0;for(let i=0;i<PARTS.length;i++){m.textContent='Loading… '+Math.round(i/PARTS.length*100)+'%';bi.style.width=(i/PARTS.length*100)+'%';const r=await fetch(PARTS[i],{cache:'force-cache'});if(!r.ok)throw new Error('Missing '+PARTS[i]);bufs.push(new Uint8Array(await r.arrayBuffer()));}
+bi.style.width='100%';m.textContent='Opening…';const tot=bufs.reduce((a,b)=>a+b.length,0),data=new Uint8Array(tot);let o=0;for(const b of bufs){data.set(b,o);o+=b.length}
+const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:u8(IV)},key,data);
+const html=await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+document.open();document.write(html);document.close();
+}catch(err){bi.style.width='0';m.textContent=err.name==='OperationError'?'Wrong password.':'Could not open: '+err.message}};
+</script></body></html>
